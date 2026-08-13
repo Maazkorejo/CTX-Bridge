@@ -20,3 +20,21 @@ def test_export_context(tmp_path: Path):
     assert "Initial setup finished" in md
     assert out_file is not None
     assert out_file.exists()
+
+
+def test_export_chat_context():
+    from ctx_tool.exporter import export_chat_context
+
+    md, _ = export_chat_context(
+        goal="FastAPI Scraper Service",
+        code_or_context="def scrape(): pass",
+        next_task="Add error handling",
+        template_name="claude",
+        copy_to_clipboard=False,
+    )
+
+    assert "# 🌐 Web Chat Session Handoff" in md
+    assert "FastAPI Scraper Service" in md
+    assert "def scrape(): pass" in md
+    assert "Add error handling" in md
+

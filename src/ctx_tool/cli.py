@@ -8,9 +8,10 @@ from rich.table import Table
 from ctx_tool import __version__
 from ctx_tool.config import find_ctx_root, init_ctx_dir, is_initialized, load_config, save_config
 from ctx_tool.detector import detect_project_type
-from ctx_tool.exporter import export_context
+from ctx_tool.exporter import export_chat_context, export_context
 from ctx_tool.git_utils import get_branch, get_git_status, get_recent_commits, get_repo
 from ctx_tool.session import get_entries, log_entry, reset_session
+import pyperclip
 
 console = Console()
 
@@ -25,11 +26,12 @@ def cli(ctx):
             Panel.fit(
                 "[bold cyan]ctx-bridge[/bold cyan] — AI Coding Context Handoff Tool\n\n"
                 "Commands:\n"
-                "  [green]ctx-bridge init[/green] (or [green]bridge init[/green])    Initialize context tracking\n"
-                "  [green]ctx-bridge log[/green]  (or [green]bridge log[/green])     Add progress note to session log\n"
-                "  [green]ctx-bridge status[/green] (or [green]bridge status[/green])  Show project tracking overview\n"
-                "  [green]ctx-bridge export[/green] (or [green]bridge export[/green])  Export handoff to clipboard & markdown\n"
-                "  [green]ctx-bridge reset[/green]  (or [green]bridge reset[/green])   Clear progress log for a fresh session\n\n"
+                "  [green]ctx-bridge chat[/green]   (or [green]bridge chat[/green])     Format web chat code & notes into handoff prompt\n"
+                "  [green]ctx-bridge init[/green]   (or [green]bridge init[/green])     Initialize context tracking\n"
+                "  [green]ctx-bridge log[/green]    (or [green]bridge log[/green])      Add progress note to session log\n"
+                "  [green]ctx-bridge status[/green] (or [green]bridge status[/green])   Show project tracking overview\n"
+                "  [green]ctx-bridge export[/green] (or [green]bridge export[/green])   Export repo handoff to clipboard & markdown\n"
+                "  [green]ctx-bridge reset[/green]  (or [green]bridge reset[/green])    Clear progress log for a fresh session\n\n"
                 "Run [bold yellow]ctx-bridge --help[/bold yellow] for detailed usage options.",
                 title="ctx-bridge CLI",
             )
@@ -153,3 +155,81 @@ def reset_cmd():
         console.print("[bold green]✓ Session progress log reset successfully.[/bold green]")
     else:
         console.print("[bold red]Failed to reset session log.[/bold red]")
+
+
+@cli.command("chat")
+@click.option("--goal", "-g", help="Project or task description goal")
+@click.option("--code", "-c", help="Code snippet or context notes")
+@click.option("--task", "-k", help="Next task / where you left off")
+@click.option("--from-clipboard", "-i", is_flag=True, help="Automatically grab raw copied text/code from clipboard")
+@click.option("--template", "-t", type=click.Choice(["generic", "cursor", "copilot", "claude", "chatgpt"]), help="AI assistant template preset")
+@click.option("--stdout", is_flag=True, help="Print handoff directly to stdout without panel")
+def chat_cmd(
+    goal: Optional[str],
+    code: Optional[str],
+    task: Optional[str],
+    from_clipboard: bool,
+    template: Optional[str],
+    stdout: bool,
+):
+    """Format web chat code & notes into a paste-ready AI handoff prompt."""
+    target_template = template or "claude"
+
+    goal_val = goal or ""
+    code_val = code or ""
+    task_val = task or ""
+
+    if from_clipboard:
+        try:
+            cb_content = pyperclip.paste()
+            if cb_content and cb_content.strip():
+                code_val = cb_content.strip()
+                console.print("[bold green]✓ Imported code/text from system clipboard.[/bold green]")
+        except Exception:
+            console.print("[yellow]⚠️ Could not access system clipboard.[/yellow]")
+
+    # Interactive prompt if no inputs given
+    if not goal_val and not code_val and not task_val and not from_clipboard and not stdout:
+        console.print(
+            Panel.fit(
+                "[bold cyan]🌐 Web Chat AI Handoff Builder[/bold cyan]\n"
+                "Build a paste-ready handoff prompt from your web browser chat session.",
+                title="bridge chat",
+            )
+        )
+        goal_val = click.prompt("🎯 What is your project goal / topic?", default="", show_default=False)
+
+        use_cb = click.confirm("📋 Copy code/text from system clipboard?", default=True)
+        if use_cb:
+            try:
+                code_val = pyperclip.paste()
+                if code_val:
+                    console.print("[dim]Imported clipboard text successfully.[/dim]")
+            except Exception:
+                pass
+
+        if not code_val:
+            code_val = click.prompt("💻 Paste latest code snippet or context notes", default="", show_default=False)
+
+        task_val = click.prompt("📍 Next task / Where did you leave off?", default="", show_default=False)
+
+    markdown_text, clipboard_ok = export_chat_context(
+        goal=goal_val,
+        code_or_context=code_val,
+        next_task=task_val,
+        template_name=target_template,
+        copy_to_clipboard=True,
+    )
+
+    if stdout:
+        console.print(markdown_text)
+        return
+
+    console.print("\n[bold green]🚀 Web Chat Handoff Ready![/bold green]\n")
+    if clipboard_ok:
+        console.print("  [bold green]📋 Copied to Clipboard![/bold green] Paste (`Ctrl+V`) into your new AI chat window.")
+    else:
+        console.print("  [yellow]⚠️ Clipboard copy unavailable. Copy the markdown below manually:[/yellow]")
+
+    console.print("\n" + Panel(markdown_text, title="Handoff Prompt Preview", border_style="cyan"))
+

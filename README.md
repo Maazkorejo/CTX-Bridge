@@ -33,6 +33,7 @@ When coding with AI assistants (**Cursor, GitHub Copilot, Windsurf, Claude Code,
 
 ## ✨ Features
 
+- 🌐 **Web Chat Session Handoff (`bridge chat`)**: Purpose-built for web browser AI chats. Wrap copied code/notes into a formatted prompt instantly.
 - 🌿 **Git State Integration**: Extracts active branch, recent commit logs, staged, unstaged, and untracked files.
 - 📝 **Code Diff Capture**: Captures working tree `git diff` output with configurable line limit truncation.
 - 🌲 **Smart Directory Tree**: Generates ASCII project structure respecting `.gitignore` patterns with directory symlink loop protection.
@@ -72,7 +73,21 @@ bridge --version
 
 You can invoke commands using either `bridge` or `ctx-bridge`.
 
-### 1. `bridge init`
+### 1. `bridge chat`
+Purpose-built for web browser AI chat sessions (no repository required). Formats copied code and task goals into a paste-ready handoff prompt and copies it to your clipboard.
+
+```bash
+# Interactive mode (prompts for goal, code/clipboard, and next task)
+bridge chat
+
+# Auto-grab whatever you just copied from your browser chat:
+bridge chat --from-clipboard
+
+# Command-line flags mode:
+bridge chat --goal "FastAPI Auth Service" --task "Add password hashing" --template claude
+```
+
+### 2. `bridge init`
 Initializes `.ctx/` configuration directory and `progress.md` in your project root. Automatically appends `.ctx/` to `.gitignore`.
 
 ```bash

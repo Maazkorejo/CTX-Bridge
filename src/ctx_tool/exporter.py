@@ -124,3 +124,53 @@ def export_context(
             clipboard_ok = False
 
     return markdown_content, out_file, clipboard_ok
+
+
+def export_chat_context(
+    goal: str = "",
+    code_or_context: str = "",
+    next_task: str = "",
+    template_name: str = "generic",
+    copy_to_clipboard: bool = True,
+) -> Tuple[str, bool]:
+    """Generate web chat handoff prompt, formatted for AI assistants.
+
+    Returns:
+        (markdown_text, clipboard_success_boolean)
+    """
+    preamble = get_template_preamble(template_name)
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    parts = []
+    parts.append("# 🌐 Web Chat Session Handoff\n")
+    parts.append(f"> **Generated at**: {now_str}\n")
+    parts.append(f"> {preamble}\n")
+
+    if goal.strip():
+        parts.append("## 🎯 Project / Task Goal")
+        parts.append(goal.strip())
+        parts.append("")
+
+    if code_or_context.strip():
+        parts.append("## 💻 Context & Code Snapshot")
+        parts.append("```")
+        parts.append(code_or_context.strip())
+        parts.append("```\n")
+
+    if next_task.strip():
+        parts.append("## 📍 Next Task / Where We Left Off")
+        parts.append(next_task.strip())
+        parts.append("")
+
+    markdown_content = "\n".join(parts)
+
+    clipboard_ok = False
+    if copy_to_clipboard:
+        try:
+            pyperclip.copy(markdown_content)
+            clipboard_ok = True
+        except Exception:
+            clipboard_ok = False
+
+    return markdown_content, clipboard_ok
+

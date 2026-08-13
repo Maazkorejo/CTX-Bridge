@@ -33,3 +33,26 @@ def test_cli_init_and_status(tmp_path: Path):
         result_reset = runner.invoke(cli, ["reset"], input="y\n")
         assert result_reset.exit_code == 0
         assert "reset successfully" in result_reset.output
+
+
+def test_cli_chat_command():
+    runner = CliRunner()
+    result = runner.invoke(
+        cli,
+        [
+            "chat",
+            "--goal",
+            "Build Web Scraper",
+            "--code",
+            "import requests",
+            "--task",
+            "Parse HTML",
+            "--stdout",
+        ],
+    )
+    assert result.exit_code == 0
+    assert "Web Chat Session Handoff" in result.output
+    assert "Build Web Scraper" in result.output
+    assert "import requests" in result.output
+    assert "Parse HTML" in result.output
+
