@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctx-bridge"
+version = "0.1.0"
+description = "CLI tool to snapshot project context, git state, diffs, and progress logs for AI assistant session handoffs."
+readme = "README.md"
+authors = [
+    { name = "Maaz Korejo" }
+]
+urls = { Repository = "https://github.com/Maazkorejo/CTX-Bridge" }
+license = { text = "MIT" }
+keywords = ["ai", "cli", "context", "prompt", "git", "developer-tools", "handoff", "bridge"]
+requires-python = ">=3.8"
+dependencies = [
+    "click>=8.0.0",
+    "rich>=13.0.0",
+    "gitpython>=3.1.0",
+    "pyperclip>=1.8.0",
+    "pathspec>=0.11.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+]
+
+[project.scripts]
+ctx-bridge = "ctx_tool.cli:cli"
+bridge = "ctx_tool.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
