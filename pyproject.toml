@@ -11,7 +11,7 @@ authors = [
     { name = "Maaz Korejo" }
 ]
 urls = { Repository = "https://github.com/Maazkorejo/CTX-Bridge" }
-license = { text = "MIT" }
+license = "MIT"
 keywords = ["ai", "cli", "context", "prompt", "git", "developer-tools", "handoff", "bridge"]
 requires-python = ">=3.8"
 dependencies = [
