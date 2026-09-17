@@ -1,5 +1,6 @@
 # 🌁 CTX-Bridge (`ctx-bridge` / `bridge`)
 
+[![PyPI Version](https://img.shields.io/pypi/v/ctx-bridge.svg)](https://pypi.org/project/ctx-bridge/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
@@ -52,12 +53,17 @@ When coding with AI assistants (**Cursor, GitHub Copilot, Windsurf, Claude Code,
 
 ## 📦 Installation
 
+### From PyPI (Recommended)
+
 ```bash
-# Clone repository
+pip install ctx-bridge
+```
+
+### From GitHub Source
+
+```bash
 git clone https://github.com/Maazkorejo/CTX-Bridge.git
 cd CTX-Bridge
-
-# Install locally in editable mode
 pip install -e .
 ```
 
