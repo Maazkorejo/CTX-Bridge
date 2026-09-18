@@ -89,18 +89,25 @@ def get_git_diff(repo: Optional[git.Repo], max_lines: int = 300) -> str:
         return ""
 
     diff_text = ""
+    exclude_args = ["--", "."] + [f":(exclude){pat}" for pat in SENSITIVE_PATTERNS]
+
     try:
-        # Unstaged diff
-        diff_text += repo.git.diff()
-        # Staged diff
+        # Unstaged diff excluding sensitive files
+        unstaged_diff = repo.git.diff(*exclude_args)
+        diff_text += unstaged_diff
+
+        # Staged diff excluding sensitive files
         if repo.head.is_valid():
-            staged_diff = repo.git.diff("--cached")
+            staged_diff = repo.git.diff("--cached", *exclude_args)
             if staged_diff:
                 if diff_text:
                     diff_text += "\n\n# --- Staged Changes ---\n\n"
                 diff_text += staged_diff
     except Exception:
-        return ""
+        try:
+            diff_text += repo.git.diff()
+        except Exception:
+            return ""
 
     if not diff_text.strip():
         return "No uncommitted code changes detected."

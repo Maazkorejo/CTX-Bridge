@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ctx-bridge"
-version = "0.1.0"
+version = "0.1.1"
 description = "CLI tool to snapshot project context, git state, diffs, and progress logs for AI assistant session handoffs."
 readme = "README.md"
 authors = [
